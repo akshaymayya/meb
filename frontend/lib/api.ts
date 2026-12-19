@@ -1,16 +1,40 @@
 /**
- * MeFleet Frontend API Client Configuration
- * Centralizes backend URL resolution to enable environment-driven configuration.
+ * Centralized API configuration for MEBUS frontend.
+ * Reads NEXT_PUBLIC_API_URL from environment variables.
  */
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-export const API_BASE_URL: string = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
-/**
- * Returns a fully qualified URL for a backend API endpoint.
- * Example: apiUrl('/api/fleet/') -> 'http://localhost:8000/api/fleet/'
- */
 export function apiUrl(path: string): string {
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${API_BASE_URL}${cleanPath}`;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE_URL}${normalized}`;
 }
 
+export async function apiFetch<T = any>(
+  path: string,
+  options: RequestInit = {},
+  token?: string | null
+): Promise<T> {
+  const headers = new Headers(options.headers || {});
+  if (!headers.has("Content-Type") && options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(apiUrl(path), {
+    ...options,
+    headers,
+  });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = await res.json();
+      detail = err.detail || detail;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}

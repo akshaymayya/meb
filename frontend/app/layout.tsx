@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const switzer = localFont({
+  src: [
+    { path: "./fonts/switzer/Switzer-Regular.otf", weight: "400", style: "normal" },
+    { path: "./fonts/switzer/Switzer-Italic.otf", weight: "400", style: "italic" },
+    { path: "./fonts/switzer/Switzer-Medium.otf", weight: "500", style: "normal" },
+    { path: "./fonts/switzer/Switzer-Semibold.otf", weight: "600", style: "normal" },
+    { path: "./fonts/switzer/Switzer-Bold.otf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-sans",
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -13,8 +21,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MeFleet — Intercity Fleet Intelligence & Dispatch",
-  description: "Dynamic operational fleet management, route intelligence, and verified crew dispatch.",
+  title: "MEBUS — Connected Transport & Parcel Operations",
+  description:
+    "Multi-tenant operations platform for Indian bus operators: fleet, crew dispatch, compliance, reconciliation, spare-parts inventory, and optional parcel logistics.",
 };
 
 export default function RootLayout({
@@ -23,9 +32,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${switzer.variable} ${geistMono.variable}`}>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#f8f9fa] text-[#111827]`}
+        className="font-sans antialiased bg-[#f5f5f5] text-[#202020]"
         suppressHydrationWarning
       >
         {children}
